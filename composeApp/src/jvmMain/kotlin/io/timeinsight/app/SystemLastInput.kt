@@ -3,6 +3,7 @@ package io.timeinsight.app
 import com.sun.jna.Library
 import com.sun.jna.Native
 import java.time.LocalDateTime
+import java.time.temporal.ChronoUnit
 
 object SystemLastInput {
     private interface ApplicationServices : Library {
@@ -36,11 +37,9 @@ object SystemLastInput {
 
         if (seconds.isNaN() || seconds.isInfinite() || seconds < 0) return null
 
-        val now = LocalDateTime.now()
+        val now = LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS)
         val wholeSeconds = seconds.toLong()
-        val fractionalNanos = ((seconds - wholeSeconds) * 1_000_000_000.0).toLong()
 
-        val eventDateTime = now.minusSeconds(wholeSeconds).minusNanos(fractionalNanos)
-        return eventDateTime
+        return now.minusSeconds(wholeSeconds)
     }
 }
